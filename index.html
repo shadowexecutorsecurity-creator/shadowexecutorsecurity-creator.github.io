@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -391,6 +390,64 @@ nav {
     letter-spacing: 1px;
 }
 
+/* TIME INVESTED */
+
+.journey {
+    max-width: 1200px;
+    margin: 0 auto 120px;
+    padding: 0 35px;
+    text-align: center;
+}
+
+.journey h2 {
+    font-size: clamp(30px, 5vw, 43px);
+    letter-spacing: -2px;
+    font-weight: 700;
+}
+
+.journey-sub {
+    margin-top: 15px;
+    color: #777;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.timer {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-top: 45px;
+}
+
+.timer-cell {
+    padding: 26px 8px 22px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: linear-gradient(145deg, #101010, #080808);
+}
+
+.timer-cell b {
+    display: block;
+    font-size: clamp(30px, 4.6vw, 52px);
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-cell span {
+    display: block;
+    margin-top: 14px;
+    color: #777;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.journey .hero-tag {
+    margin: 40px 0 0;
+}
+
 /* FOOTER */
 
 footer {
@@ -779,6 +836,36 @@ footer p {
     }
 }
 
+@media(max-width: 700px) {
+    .timer {
+        grid-template-columns: repeat(12, 1fr);
+        margin-top: 35px;
+    }
+
+    .timer-cell:nth-child(-n+4) {
+        grid-column: span 3;
+    }
+
+    .timer-cell:nth-child(n+5) {
+        grid-column: span 4;
+    }
+}
+
+@media(max-width: 520px) {
+    .journey {
+        padding: 0 20px;
+        margin-bottom: 90px;
+    }
+
+    .timer-cell {
+        padding: 20px 4px 17px;
+    }
+
+    .timer-cell span {
+        letter-spacing: 1.2px;
+    }
+}
+
 @media(prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: .01ms !important;
@@ -935,6 +1022,29 @@ footer p {
     <div class="banner">
         <h2>The next chapter starts here.</h2>
         <p>SHADOW EXECUTOR — COMING SOON</p>
+    </div>
+</section>
+
+<!-- TIME INVESTED -->
+
+<section class="journey reveal">
+    <div class="section-label">02 — TIME INVESTED</div>
+    <h2>Time spent building Shadow.</h2>
+    <p class="journey-sub">Every second counted here went into making Shadow real.</p>
+
+    <div class="timer" role="timer" aria-label="Time spent building Shadow since January 1, 2025">
+        <div class="timer-cell"><b id="t-years">0</b><span id="l-years">years</span></div>
+        <div class="timer-cell"><b id="t-months">0</b><span id="l-months">months</span></div>
+        <div class="timer-cell"><b id="t-weeks">0</b><span id="l-weeks">weeks</span></div>
+        <div class="timer-cell"><b id="t-days">0</b><span id="l-days">days</span></div>
+        <div class="timer-cell"><b id="t-hours">0</b><span id="l-hours">hours</span></div>
+        <div class="timer-cell"><b id="t-minutes">0</b><span id="l-minutes">minutes</span></div>
+        <div class="timer-cell"><b id="t-seconds">0</b><span id="l-seconds">seconds</span></div>
+    </div>
+
+    <div class="hero-tag">
+        <span class="status-dot"></span>
+        DAY ONE · JANUARY 1, 2025
     </div>
 </section>
 
@@ -1141,6 +1251,48 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll(".reveal").forEach(element => {
     observer.observe(element);
 });
+
+// TIME INVESTED: counts up from day one, January 1, 2025 at 00:00.
+// Reaches exactly "2 years 0 months 0 weeks 0 days 0 hours 0 minutes 0 seconds"
+// on January 1, 2027. Day one is the 1st of a month, so months, days and time
+// can be read straight from the calendar with no borrowing.
+
+const START_YEAR = 2025;
+const timerEls = {};
+
+["years", "months", "weeks", "days", "hours", "minutes", "seconds"].forEach(unit => {
+    timerEls[unit] = {
+        value: document.getElementById("t-" + unit),
+        label: document.getElementById("l-" + unit)
+    };
+});
+
+function setTimerUnit(unit, value) {
+    timerEls[unit].value.textContent = value;
+    timerEls[unit].label.textContent = value === 1 ? unit.slice(0, -1) : unit;
+}
+
+function updateTimer() {
+    const now = new Date();
+    const started = now.getFullYear() >= START_YEAR;
+    const totalMonths = started ? (now.getFullYear() - START_YEAR) * 12 + now.getMonth() : 0;
+    const dayCount = started ? now.getDate() - 1 : 0;
+
+    setTimerUnit("years", Math.floor(totalMonths / 12));
+    setTimerUnit("months", totalMonths % 12);
+    setTimerUnit("weeks", Math.floor(dayCount / 7));
+    setTimerUnit("days", dayCount % 7);
+    setTimerUnit("hours", started ? now.getHours() : 0);
+    setTimerUnit("minutes", started ? now.getMinutes() : 0);
+    setTimerUnit("seconds", started ? now.getSeconds() : 0);
+}
+
+function runTimer() {
+    updateTimer();
+    setTimeout(runTimer, 1000 - (Date.now() % 1000) + 5);
+}
+
+runTimer();
 
 </script>
 
