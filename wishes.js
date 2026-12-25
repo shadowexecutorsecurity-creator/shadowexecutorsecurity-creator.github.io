@@ -12,6 +12,8 @@ const SUPABASE_KEY = "sb_publishable_FFhZXmc-6YSxYRqgLOod5Q_53BTw6gA"; // never 
     .wishes canvas{width:100%;height:460px;touch-action:pan-y;cursor:grab}
     .wishes button,.wish-box button{height:42px;padding:0 20px;border:0;border-radius:50px;background:#fff;color:#000;font:600 12px Inter,sans-serif;cursor:pointer}
     .wish-note{min-height:44px;margin:8px 0;color:#aaa;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+    .wish-note:has(b){width:100%;padding:16px 20px;margin:10px 0;border:1px solid #444;border-radius:16px;background:#111;color:#fff;font-size:18px;text-align:left}
+    .wish-note b{display:block;margin-bottom:4px;font-size:14px;color:#ffb938}
     .wish-box{margin:auto;width:min(92vw,380px);padding:22px;border:1px solid #333;border-radius:18px;background:#0c0c0c;color:#fff}
     .wish-box input,.wish-box textarea{width:100%;margin-bottom:10px;padding:12px;border:1px solid #333;border-radius:10px;background:#050505;color:#fff;font:14px Inter,sans-serif}
     @media(min-width:1000px){
@@ -162,7 +164,9 @@ const SUPABASE_KEY = "sb_publishable_FFhZXmc-6YSxYRqgLOod5Q_53BTw6gA"; // never 
     del.hidden = true;
     if (!hit) return;
     const { id, name, wish } = hit.object.userData;
-    note.textContent = `${name} wishes: ${wish}`;
+    const who = document.createElement("b");
+    who.textContent = `${name} wishes`;
+    note.replaceChildren(who, wish);
     del.dataset.id = id;
     del.hidden = !mine.includes(id);
     if (location.hash === "#admin") remove(id, name, wish);
